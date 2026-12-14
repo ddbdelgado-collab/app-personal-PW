@@ -11,10 +11,14 @@ export class ProductoService {
   private http = inject(HttpClient);
 
   funListar(){
-    return this.http.get(`${this.baseUrl}/producto`);
+    return this.http.get(`${this.baseUrl}/productos`);
   }
 
-  funListar2(){
-    return this.http.get(`${this.baseUrl}/producto/back`);
+  funListar2(page = 1, limit = 10, q = ''){
+    return this.http.get(`${this.baseUrl}/productos/back?page=${page}&limit=${limit}&q=${q}`);
+  }
+
+  actualizarImagen(formdata: any, id: number){
+    return this.http.post(`${this.baseUrl}/producto/${id}/actualizar-img`, formdata);
   }
 }

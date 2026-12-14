@@ -14,13 +14,14 @@
                 </ng-template>
             </p-toolbar>
 
-            <p-table #dt [value]="products" [columns]="cols" responsiveLayout="scroll" [rows]="10" [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos">
+            <p-table #dt [value]="products" [columns]="cols" [lazy]="true" [loading]="loading" [totalRecords]="totalRecords" (onLazyLoad)="loadProducts($event)" responsiveLayout="scroll" [rows]="10" [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true" currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos">
                 <ng-template pTemplate="caption">
                     <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
                         <h5 class="m-0">Administrar Productos</h5>
+                        {{buscador}}
                         <span class="block mt-2 md:mt-0 p-input-icon-left">
                             <i class="pi pi-search"></i>
-                            <input pInputText type="text" placeholder="Buscar..." class="w-full sm:w-auto"/>
+                            <input pInputText type="text" placeholder="Buscar..." class="w-full sm:w-auto " [(ngModel)]="buscador" (keyup)="buscar($event)"/>
                         </span>
                     </div>
                 </ng-template>
@@ -39,7 +40,7 @@
                 <ng-template pTemplate="body" let-product>
                     <tr>
                         <td style="width:14%; min-width:2rem;"><span class="p-column-title">Id</span>
-                            {{product.id}}
+                            {{product.id_producto}}
                         </td>
                         <td style="width:14%; min-width:10rem;">
                             <span class="p-column-title">Nombre</span>
@@ -54,7 +55,7 @@
                         </td>
                         <td style="width:14%; min-width:10rem;">
                             <span class="p-column-title">Categoria</span>
-                            {{product.categoria_id}}
+                            {{product.id_categoria}}
                         </td>
                         <td style="width:14%; min-width:10rem;">
                             <span class="p-column-title">Stock</span>
@@ -65,6 +66,9 @@
                         </td>
                         <td>
                             <div class="flex">
+                                <p-button (click)="openDialogImagen(product.id_producto)" icon="pi pi-image"
+                                    class="p-button-rounded p-button-success mr-2">
+                                </p-button>
                                 <button pButton pRipple icon="pi pi-pencil" class="p-button-rounded p-button-success mr-2" (click)="editProduct(product)"></button>
                                 <button pButton pRipple icon="pi pi-trash" class="p-button-rounded p-button-warning" (click)="deleteProduct(product)"></button>
                             </div>
@@ -75,3 +79,18 @@
         </div>
     </div>
 </div>
+
+
+<p-dialog header="header" [(visible)]="visible" [modal]="true" [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }"
+    [style]="{ width: '50vw' }" [draggable]="false" [resizable]="false">
+    <h2>Id Producto: {{ producto_id }}</h2>
+    <p-fileUpload name="demo[]" [customUpload]="true" (uploadHandler)="subirImagen($event)" [multiple]="false" accept="image/*" >
+        <ng-template pTemplate="content">
+            <ul *ngIf="uploadedFiles.length">
+                <li *ngFor="let file of uploadedFiles">
+                    {{file.name}} - {{ file.size }} bytes
+                </li>
+            </ul>
+        </ng-template>
+    </p-fileUpload>
+</p-dialog>

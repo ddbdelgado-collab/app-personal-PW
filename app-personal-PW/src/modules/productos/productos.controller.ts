@@ -8,7 +8,7 @@ import type { Request } from 'express';
 
 @ApiTags('CRUD Productos')
 @ApiBearerAuth()
-//@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('productos')
 export class ProductosController {
 
@@ -43,7 +43,7 @@ export class ProductosController {
 
         // Paginación
         const page: number = parseInt(req.query.page as any) || 1; // si no existe nada captura la pagina 1
-        const limit = 2; // limite de productos por pagina (en clase se puso 10 y luego 2 para probar)
+        const limit = parseInt(req.query.limit as any) || 10; // limite de productos por pagina (en clase se puso 10 y luego 2 para probar)
 
         builder.offset((page - 1) * limit).limit(limit);
 
