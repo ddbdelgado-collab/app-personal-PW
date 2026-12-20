@@ -7,7 +7,7 @@ import { UpdateCategoriaDto } from './dto/update-categoria.dto';
 
 @ApiTags('CRUD Categorias')
 @ApiBearerAuth()
-//@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard)
 @Controller('categoria')
 export class CategoriasController {
 

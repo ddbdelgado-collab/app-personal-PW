@@ -51,8 +51,9 @@ export class LoginComponent {
     };
 
     this.authService.loginConNest(credenciales).subscribe({
-      next: () => {
+      next: (res: any) => {
         this.cargando = false;
+        localStorage.setItem('access_token', res.token);
         this.messageService.add({
           severity: 'success',
           summary: '¡Bienvenido!',
