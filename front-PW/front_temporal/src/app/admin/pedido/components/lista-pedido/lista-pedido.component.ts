@@ -1,58 +1,43 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { MessageService } from 'primeng/api';
+import { PedidoService } from '../../services/pedido.service';
 
 @Component({
   selector: 'app-lista-pedido',
   templateUrl: './lista-pedido.component.html',
   styleUrl: './lista-pedido.component.css'
 })
-export class ListaPedidoComponent {
+export class ListaPedidoComponent implements OnInit {
+
+  private pedidoService = inject(PedidoService);
+  private messageService = inject(MessageService);
 
   mostrar_pedido: boolean = false;
   detalle_pedido: any;
+  loading: boolean = false;
+  pedidos: any[] = [];
 
-  pedidos: any[] = [
-    {
-      id: 3,
-      fecha: '2024-01-01',
-      cliente: {
-        nombre_completo: 'Raul Paez',
-        dni: 123456789,
-        telefono: 22333456
-      },
-      productos: [
-        {
-          id: 2,
-          cantidad: 2
-        },
-        {
-          id: 5,
-          cantidad: 1
-        }
-      ]
-    },
-    {
-      id: 5,
-      fecha: '2024-01-04',
-      cliente: {
-        nombre_completo: 'Mayra Tello',
-        dni: 99999999,
-        telefono: 22222222
-      },
-      productos: [
-        {
-          id: 3,
-          nombre: 'monitor',
-          cantidad: 22
-        },
-        {
-          id: 15,
-          cantidad: 11
-        }
-      ]
-    }
-  ];
+  ngOnInit(): void {
+    this.getPedidos();
+  }
 
-  getPedidos() {}
+  getPedidos() {
+    this.loading = true;
+    this.pedidoService.funListar().subscribe({
+      next: (res: any) => {
+        this.pedidos = Array.isArray(res) ? res : [];
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'No se pudo cargar la lista de pedidos.'
+        });
+      }
+    });
+  }
 
   showDialogPedido(pedido: any) {
     this.mostrar_pedido = true;

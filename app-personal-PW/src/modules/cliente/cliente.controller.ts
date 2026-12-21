@@ -22,6 +22,11 @@ export class ClienteController {
     return this.clienteService.findAll();
   }
 
+  @Get('buscar')
+  buscar(@Query('q') q: string) {
+    return this.clienteService.buscar(q);
+  }
+
   @Get('qcliente')
   buscarCliente(@Query('q') q: string) {
     return this.clienteService.buscar(q);

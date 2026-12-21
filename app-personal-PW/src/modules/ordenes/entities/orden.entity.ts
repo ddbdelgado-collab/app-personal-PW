@@ -1,5 +1,6 @@
-import { Column, Entity, PrimaryGeneratedColumn, ManyToOne, JoinColumn } from "typeorm";
+import { Column, Entity, PrimaryGeneratedColumn, ManyToOne, OneToMany, JoinColumn } from "typeorm";
 import { Usuarios } from "../../usuarios/entities/usuario.entity";
+import { DetallesOrden } from "../../detalles_ordenes/entities/detalles_orden.entity";
 
 @Entity()
 export class Ordenes {
@@ -25,4 +26,7 @@ export class Ordenes {
     @ManyToOne(() => Usuarios)
     @JoinColumn({ name: 'id_usuario' })
     usuario!: Usuarios
+
+    @OneToMany(() => DetallesOrden, (detalle) => detalle.orden)
+    detalles!: DetallesOrden[]
 }

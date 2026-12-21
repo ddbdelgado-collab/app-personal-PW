@@ -13,9 +13,10 @@ import { ItemsCarritoModule } from './modules/items_carrito/items_carrito.module
 import { OrdenesModule } from './modules/ordenes/ordenes.module';
 import { DetallesOrdenesModule } from './modules/detalles_ordenes/detalles_ordenes.module';
 import { ClienteModule } from './modules/cliente/cliente.module';
+import { PedidoModule } from './modules/pedido/pedido.module';
 
 @Module({
-  imports: [AuthModule, UsuariosModule, DatabaseModule, ConfigModule, DireccionesModule, CategoriasModule, ProductosModule, ItemsCarritoModule, OrdenesModule, DetallesOrdenesModule, ClienteModule],
+  imports: [AuthModule, UsuariosModule, DatabaseModule, ConfigModule, DireccionesModule, CategoriasModule, ProductosModule, ItemsCarritoModule, OrdenesModule, DetallesOrdenesModule, ClienteModule, PedidoModule],
   controllers: [AppController],
   providers: [AppService],
 })

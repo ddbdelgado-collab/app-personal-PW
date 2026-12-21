@@ -22,6 +22,8 @@ export class NuevoPedidoComponent {
   carrito: any[] = [];
   loading: boolean = false;
   totalRecords: number = 0;
+  currentPage: number = 1;
+  rows: number = 10;
   buscador: string = '';
   visible: boolean = false;
   producto_id: number = -1;
@@ -34,15 +36,17 @@ export class NuevoPedidoComponent {
   visible_nuevoCliente: boolean = false;
   submitted: boolean = false;
   guardandoCliente: boolean = false;
+  generandoPedido: boolean = false;
 
   loadProductos(event: any) {
-    const rows = event.rows || 10;
-    const page = Math.floor((event.first || 0) / rows) + 1;
-    this.listar(page, rows);
+    this.rows = event.rows || 10;
+    const page = Math.floor((event.first || 0) / this.rows) + 1;
+    this.listar(page, this.rows);
   }
 
-  listar(page = 1, limit = 10) {
+  listar(page = 1, limit = this.rows) {
     this.loading = true;
+    this.currentPage = page;
     this.productoService.funListar(page, limit, this.buscador).subscribe({
       next: (res: any) => {
         this.products = res.data || [];
@@ -62,7 +66,7 @@ export class NuevoPedidoComponent {
 
   buscar(event: KeyboardEvent) {
     if (event.key === 'Enter' || this.buscador === '') {
-      this.listar();
+      this.listar(1, this.rows);
     }
   }
 
@@ -79,9 +83,9 @@ export class NuevoPedidoComponent {
     const item = {
       producto_id: prod.id_producto,
       nombre: prod.nombre,
-      precio: prod.precio,
+      precio: Number(prod.precio),
       cantidad: 1,
-      stock: prod.stock
+      stock: Number(prod.stock)
     };
     let sw = 0;
     for (let pos = 0; pos < this.carrito.length; pos++) {
@@ -113,6 +117,13 @@ export class NuevoPedidoComponent {
     if (prod.cantidad > 1) {
       prod.cantidad--;
     }
+  }
+
+  calcularTotal(): number {
+    return this.carrito.reduce(
+      (acc, item) => acc + Number(item.precio || 0) * Number(item.cantidad || 0),
+      0
+    );
   }
 
   nuevoClienteDialog() {
@@ -220,19 +231,31 @@ export class NuevoPedidoComponent {
     }
 
     const pedido = {
-      cliente_id: this.cliente_seleccionado.id_usuario,
-      productos: this.carrito
+      cliente_id: Number(this.cliente_seleccionado.id_usuario),
+      productos: this.carrito.map((item) => ({
+        producto_id: Number(item.producto_id),
+        cantidad: Number(item.cantidad)
+      }))
     };
+
+    this.generandoPedido = true;
     this.pedidoService.funGuardar(pedido).subscribe({
-      next: () => {
+      next: (res: any) => {
+        this.generandoPedido = false;
         this.messageService.add({
           severity: 'success',
           summary: 'Pedido generado',
-          detail: 'El pedido se registró correctamente.'
+          detail: res?.id
+            ? `Pedido #${res.id} registrado correctamente.`
+            : 'El pedido se registró correctamente.'
         });
         this.carrito = [];
+        this.cliente_seleccionado = {};
+        this.buscar_cliente = '';
+        this.listar(this.currentPage, this.rows);
       },
       error: (err) => {
+        this.generandoPedido = false;
         const msg = err?.error?.message;
         this.messageService.add({
           severity: 'error',

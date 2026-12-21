@@ -1,12 +1,10 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
-  FileTypeValidator,
   Get,
-  MaxFileSizeValidator,
   Param,
-  ParseFilePipe,
   Patch,
   Post,
   Put,
@@ -155,20 +153,27 @@ export class ProductosController {
           callback(null, filename);
         },
       }),
+      limits: {
+        fileSize: 1024 * 1024 * 4,
+      },
+      fileFilter: (_req, file, callback) => {
+        const ext = extname(file.originalname || '').toLowerCase();
+        const isExtValid = /\.(png|jpeg|jpg)$/i.test(ext);
+        const isMimeValid = /^image\/(png|jpeg|jpg)$/i.test(file.mimetype || '');
+        if (!isExtValid || !isMimeValid) {
+          return callback(
+            new BadRequestException('Tipo de archivo no permitido. Solo se aceptan imágenes PNG, JPG o JPEG.'),
+            false,
+          );
+        }
+        callback(null, true);
+      },
     }),
   )
-  uploadFile(
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new FileTypeValidator({ fileType: '.(png|jpeg|jpg)' }),
-          new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 4 }),
-        ],
-      }),
-    )
-    file: Express.Multer.File,
-    @Param() params: any,
-  ) {
+  uploadFile(@UploadedFile() file: Express.Multer.File, @Param() params: any) {
+    if (!file) {
+      throw new BadRequestException('Debe adjuntar una imagen válida (PNG, JPG o JPEG, máx. 4 MB).');
+    }
     return this.productosService.uploadImagen(file, params.id);
   }
 }

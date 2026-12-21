@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { AdminRoutingModule } from './admin-routing.module';
 import { PerfilComponent } from './components/perfil/perfil.component';
@@ -11,6 +12,7 @@ import { TableModule } from 'primeng/table';
 import { InventarioModule } from './inventario/inventario.module';
 import { ProductoService } from './inventario/services/producto.service';
 import { PedidoModule } from './pedido/pedido.module';
+import { PrimengModule } from '../primeng/primeng.module';
 import { ConfirmationService, MessageService } from 'primeng/api';
 
 
@@ -22,9 +24,12 @@ import { ConfirmationService, MessageService } from 'primeng/api';
   ],
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     AdminRoutingModule,
     AppLayoutModule,
     TableModule,
+    PrimengModule,
     InventarioModule,
     PedidoModule
   ],

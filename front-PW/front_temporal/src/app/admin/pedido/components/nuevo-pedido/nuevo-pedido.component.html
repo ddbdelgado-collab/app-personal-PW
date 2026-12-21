@@ -6,7 +6,7 @@
         <div class="card">
             <p-table #dt [value]="products" [columns]="cols" [lazy]="true" [loading]="loading"
                 [totalRecords]="totalRecords" (onLazyLoad)="loadProductos($event)" responsiveLayout="scroll"
-                [rows]="10" [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true"
+                [rows]="rows" [paginator]="true" [rowsPerPageOptions]="[10,20,30]" [showCurrentPageReport]="true"
                 currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} productos">
                 <ng-template pTemplate="caption">
                     <div class="flex flex-column md:flex-row md:justify-content-between md:align-items-center">
@@ -52,7 +52,7 @@
                             <div class="flex gap-2">
                                 <button pButton pRipple (click)="addcarrito(product)" icon="pi pi-plus"
                                     class="p-button-rounded p-button-success" pTooltip="Agregar al carrito"
-                                    tooltipPosition="top"></button>
+                                    tooltipPosition="top" [disabled]="!product.stock || product.stock <= 0"></button>
                             </div>
                         </td>
                     </tr>
@@ -106,6 +106,14 @@
                                 </td>
                             </tr>
                         </ng-template>
+                        <ng-template pTemplate="footer" *ngIf="carrito.length > 0">
+                            <tr>
+                                <td colspan="2" class="font-bold text-right">Total:</td>
+                                <td colspan="2" class="font-bold text-900">
+                                    {{ calcularTotal() | currency:'USD' }}
+                                </td>
+                            </tr>
+                        </ng-template>
                         <ng-template pTemplate="emptymessage">
                             <tr>
                                 <td colspan="4" class="text-center py-4 text-600">
@@ -156,7 +164,8 @@
                 <div class="card">
                     <h5>Pedido</h5>
                     <button pButton pRipple (click)="generarPedido()" icon="pi pi-check"
-                        class="mt-2 p-button-info w-full" label="Generar Pedido"></button>
+                        class="mt-2 p-button-info w-full" label="Generar Pedido"
+                        [loading]="generandoPedido"></button>
                 </div>
             </div>
         </div>

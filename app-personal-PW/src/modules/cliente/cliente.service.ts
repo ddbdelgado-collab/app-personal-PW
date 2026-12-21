@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateClienteDto } from './dto/create-cliente.dto';
 import { UpdateClienteDto } from './dto/update-cliente.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -48,7 +48,9 @@ export class ClienteService {
   }
 
   async findAll() {
-    const clientes = await this.clienteRepository.find();
+    const clientes = await this.clienteRepository.find({
+      order: { id_usuario: 'DESC' },
+    });
     return clientes.map((c) => this.mapCliente(c));
   }
 
@@ -63,6 +65,7 @@ export class ClienteService {
         { cedula: ILike(`%${term}%`) },
         { nombre: ILike(`%${term}%`) },
         { apellido: ILike(`%${term}%`) },
+        { telefono: ILike(`%${term}%`) },
         { email1: ILike(`%${term}%`) },
       ],
     });
@@ -96,7 +99,16 @@ export class ClienteService {
     return this.findOne(id);
   }
 
-  remove(id: number) {
-    return this.clienteRepository.delete({ id_usuario: id });
+  async remove(id: number) {
+    try {
+      return await this.clienteRepository.delete({ id_usuario: id });
+    } catch (error: any) {
+      if (error?.code === '23503') {
+        throw new BadRequestException(
+          'No se puede eliminar este cliente porque tiene pedidos u órdenes asociadas.',
+        );
+      }
+      throw error;
+    }
   }
 }
